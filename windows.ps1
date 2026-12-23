@@ -5,7 +5,11 @@
   try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
   $til = [char]0xE3; $ec = [char]0xEA; $oa = [char]0xF3; $aa = [char]0xE1; $ag = [char]0xE0
   function Diz($t) { Write-Host ''; Write-Host $t }
-  function Caminho { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path }
+  function Caminho {
+    $visto = @{}
+    $tudo = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path
+    $env:Path = ($tudo.Split(';') | Where-Object { $k = $_.Trim().TrimEnd('\').ToLower(); if ($k -and -not $visto[$k]) { $visto[$k] = $true; $true } else { $false } }) -join ';'
+  }
   function Tem($n) { [bool](Get-Command $n -ErrorAction SilentlyContinue) }
   function Instala($id, $nome) {
     Diz "Instalando $nome. Se aparecer uma janela pedindo permiss${til}o, clique em Sim."
