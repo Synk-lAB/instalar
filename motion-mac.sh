@@ -7,6 +7,11 @@ principal() {
   [ "$(uname)" = "Darwin" ] || para "Este comando é para Mac. No Windows, use o outro comando, no PowerShell."
   diz "SYNK MOTION · preparando o seu Mac"
   export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH" HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1
+  node_serve() { command -v npx >/dev/null 2>&1 && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)' 2>/dev/null; }
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" != 1 ]; then      # Mac Intel: o Homebrew não tem mais os programas prontos para ele e montaria um por um, por horas
+    falta=""; node_serve || falta=" Node.js"; for p in gh uv ffmpeg; do command -v "$p" >/dev/null 2>&1 || falta="$falta $p"; done
+    [ -z "$falta" ] || para "Este Mac tem processador Intel, e nele falta instalar:$falta. A instalação automática levaria horas. Mande um print desta tela para a Synk, que ajuda você a instalar por outro caminho."
+  fi
   if ! command -v brew >/dev/null 2>&1; then
     diz "Primeiro, o Homebrew, que instala os programas no Mac. Ele pede a senha do computador. Enquanto você digita, ela não aparece na tela: é normal. Digite e aperte Enter."
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || para "O Homebrew não terminou. Rode o mesmo comando de novo."
@@ -17,7 +22,6 @@ principal() {
       fi
     done
   fi
-  node_serve() { command -v npx >/dev/null 2>&1 && node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)' 2>/dev/null; }
   node_serve || { diz "Instalando o Node.js"; brew install -q node >/dev/null 2>&1; hash -r; node_serve || para "O Node.js não ficou pronto. Rode o mesmo comando de novo."; }
   command -v gh >/dev/null 2>&1 || { diz "Instalando o programa do GitHub"; brew install -q gh >/dev/null 2>&1; }
   if ! gh auth status -h github.com >/dev/null 2>&1; then
