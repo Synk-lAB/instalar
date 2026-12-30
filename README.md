@@ -20,6 +20,10 @@ irm https://raw.githubusercontent.com/Synk-lAB/instalar/main/windows.ps1 | iex
 
 ## Synk Motion: faz vídeo animado a partir do seu roteiro
 
+**Primeira vez? Siga o [guia de instalação da Synk Motion](synk-motion.md):** você cola uma mensagem no Claude Code e ele instala conversando com você.
+
+Se preferir só o comando:
+
 **Mac:** abra o Terminal, cole e aperte Enter.
 
 ```
